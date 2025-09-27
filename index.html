@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Mini Chatbot UI</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    .row { display: grid; grid-template-columns: 5rem 1fr; gap: .75rem; margin: .75rem 0; }
+    .role { font-weight: 600; color: #555; }
+    textarea, input { width: 100%; box-sizing: border-box; }
+    button { padding: .5rem .9rem; }
+    .log { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; min-height: 220px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <h1>BlenderBot Mini Chat</h1>
+
+  <div class="log" id="log"></div>
+
+  <div style="margin-top:1rem; display:flex; gap:.5rem;">
+    <input id="prompt" placeholder="Type your message…" />
+    <button id="send">Send</button>
+  </div>
+
+  <script>
+    // Paste your proxy root here (no trailing slash):
+    const HOST = "https://rockstargnl-5000.theianext-0-labs-prod-misc-tools-us-east-0.proxy.cognitiveclass.ai";
+
+    const logEl = document.getElementById('log');
+    const promptEl = document.getElementById('prompt');
+    const sendBtn = document.getElementById('send');
+
+    function addLine(role, text) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const r = document.createElement('div'); r.className = 'role'; r.textContent = role;
+      const t = document.createElement('div'); t.textContent = text;
+      row.appendChild(r); row.appendChild(t);
+      logEl.appendChild(row);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    async function send() {
+      const msg = promptEl.value.trim();
+      if (!msg) return;
+      addLine('You', msg);
+      promptEl.value = '';
+      try {
+        const res = await fetch(`${HOST}/chatbot`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ prompt: msg })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || res.statusText);
+        addLine('Bot', data.response);
+      } catch (e) {
+        addLine('Error', String(e));
+      }
+    }
+
+    sendBtn.addEventListener('click', send);
+    promptEl.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+
+    // quick ping
+    fetch(`${HOST}/`).then(r => r.text()).then(t => addLine('Server', t));
+  </script>
+</body>
+</html>

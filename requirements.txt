@@ -1,2 +1,9 @@
+<<<<<<< HEAD
 transformers==4.30.2
 torch
+=======
+flask
+flask-cors
+transformers==4.38.2
+torch==2.2.1
+>>>>>>> 9d76b5e (Add Flask chatbot backend + simple web UI)
